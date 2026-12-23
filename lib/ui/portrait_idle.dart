@@ -1,6 +1,9 @@
 import "challenge_page.dart";
 import 'battle/auto_skill.dart';
-import 'package:sanguo/world/balance.dart';
+import 'battle/relic_fx.dart';
+import 'panels/draft.dart';
+import 'panels/vault.dart';
+
 import 'package:flutter/material.dart';
 import '../domain/game.dart';
 import '../world/campaign.dart';
@@ -74,7 +77,7 @@ class PortraitIdle extends StatelessWidget {
                             Expanded(
                               child: label(
                                 '$name${g.boss
-                                    ? " · 剩余 ${bossSeconds - g.elapsed}s"
+                                    ? " · 剩余 ${t.limit - g.elapsed}s"
                                     : g.farm
                                     ? " · 驻守"
                                     : " · 第 ${g.wave + 1}/5 波"}',
@@ -95,24 +98,27 @@ class PortraitIdle extends StatelessWidget {
                       ],
                     ),
                   ),
-                  AspectRatio(
-                    aspectRatio: 2.42,
-                    child: FittedBox(
-                      fit: BoxFit.cover,
-                      alignment: const Alignment(-0.3, 0),
-                      clipBehavior: Clip.hardEdge,
-                      child: SizedBox(
-                        width: 800,
-                        height: 258,
-                        child: Battlefield(
-                          g,
-                          act,
-                          clean: true,
-                          portraitView: true,
+                  if (t.drafting)
+                    TrialDraft(g, act, narrow: true)
+                  else
+                    AspectRatio(
+                      aspectRatio: 2.42,
+                      child: FittedBox(
+                        fit: BoxFit.cover,
+                        alignment: const Alignment(-0.3, 0),
+                        clipBehavior: Clip.hardEdge,
+                        child: SizedBox(
+                          width: 800,
+                          height: 258,
+                          child: Battlefield(
+                            g,
+                            act,
+                            clean: true,
+                            portraitView: true,
+                          ),
                         ),
                       ),
                     ),
-                  ),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     child: Column(
@@ -203,6 +209,9 @@ class PortraitIdle extends StatelessWidget {
                         ),
                         const SizedBox(height: 10),
                         AutoSkill(g, act, wide: true),
+                        if (!t.drafting && g.vault.active >= 0)
+                          RelicButton(g.vault, act),
+                        if (t.trial && !t.drafting) CounterButton(g, act),
                         Row(
                           children: [
                             Expanded(
@@ -224,6 +233,19 @@ class PortraitIdle extends StatelessWidget {
                             const SizedBox(width: 6),
                             Expanded(child: button('暗屏', dim)),
                           ],
+                        ),
+                        if (!t.active)
+                          button(
+                            '奇阵试炼 · 军略三选一',
+                            () => act(() => t.begin(g.random)),
+                          ),
+                        ExpansionTile(
+                          title: label(
+                            '奇珍阁  ${g.vault.found}/4 ${g.vault.unread.isEmpty ? "" : "· 新"}',
+                            15,
+                            amber,
+                          ),
+                          children: [VaultPanel(g, act)],
                         ),
                         const Divider(),
                         label(

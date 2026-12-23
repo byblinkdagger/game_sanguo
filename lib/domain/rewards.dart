@@ -18,10 +18,27 @@ mixin Rewards on GameState {
     final reward = coinFraction ~/ 10000;
     coinFraction %= 10000;
     gold += reward;
-    if (boss) build.salvage(tower.active ? 4 : 2);
+    if (boss) {
+      build.salvage(tower.active ? 4 : 2);
+      vault.reward(
+        random,
+        progress: tower.active ? tower.progress : 1,
+        guaranteed: tower.trial && tower.elite,
+      );
+    }
+    if (!boss && farm && ++vault.farmKills >= 40) {
+      vault.farmKills = 0;
+      vault.reward(random, progress: 1, guaranteed: false);
+    }
     if (tower.active) {
       final loot = drop(tower.floor, minimum: tower.minimum);
       note = '第 ${tower.floor} 层首通 · ${tower.reward} · $loot';
+      if (tower.trial) {
+        tower.streak++;
+        tower.best = max(tower.streak, tower.best);
+        tower.report = '第 ${tower.floor} 层 · ${tower.elapsed} 秒破阵 · $loot';
+        tower.draft(random);
+      }
       tower.cleared++;
       tower.reset(running: true);
       return;

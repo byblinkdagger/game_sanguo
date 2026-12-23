@@ -1,5 +1,5 @@
 import 'auto_skill.dart';
-import 'package:sanguo/world/balance.dart';
+import 'relic_fx.dart';
 import 'package:flutter/material.dart';
 import '../../domain/game.dart';
 import '../../world/campaign.dart';
@@ -105,6 +105,24 @@ class _BattlefieldState extends State<Battlefield>
           builder: (context, child) =>
               Units(g, anim.value, enemyPortrait: widget.enemyPortrait),
         ),
+        if (g.vault.glow > 0 || g.vault.proc != null)
+          Positioned.fill(
+            child: AnimatedBuilder(
+              animation: anim,
+              builder: (_, _) =>
+                  TreasureEffect(g.vault, anim.value, g.build.fx),
+            ),
+          ),
+        if (!pip && g.vault.active >= 0)
+          Positioned(right: 10, top: 76, child: RelicButton(g.vault, act)),
+        if (g.tower.trial && !pip)
+          Positioned(left: 12, bottom: 35, child: CounterButton(g, act)),
+        if (g.vault.frenzy > 0)
+          Positioned(
+            left: 12,
+            bottom: g.tower.trial ? 85 : 32,
+            child: label('天命 ×${g.vault.frenzy}', 14, amber),
+          ),
         if (!pip)
           Positioned(
             top: 4,
@@ -148,7 +166,9 @@ class _BattlefieldState extends State<Battlefield>
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   label(
-                    tower
+                    g.tower.trial
+                        ? '${g.tower.stance.name}阵 · 连破 ${g.tower.streak}'
+                        : tower
                         ? (g.tower.elite ? '精英守关' : '登楼试炼')
                         : g.farm
                         ? '驻守刷兵'
@@ -156,7 +176,12 @@ class _BattlefieldState extends State<Battlefield>
                     14,
                     scene.accent,
                   ),
-                  if (g.enemyBonus > 0)
+                  if (g.tower.trial)
+                    label(
+                      '${g.tower.defense.name} · ${g.tower.defense.tip}',
+                      12,
+                    )
+                  else if (g.enemyBonus > 0)
                     label('兵力 +${g.enemyBonus}%', 12, cream),
                   if (tower)
                     label('首通 · ${grades[g.tower.minimum]}以上', 12)
@@ -192,7 +217,7 @@ class _BattlefieldState extends State<Battlefield>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   label(
-                    '${tower ? g.tower.guardian : s.$3}${g.boss ? "首领  ·  剩余 ${bossSeconds - g.elapsed} 秒" : "  ·  第 ${g.wave + 1}/5 波"}    ${g.hp - g.damage} / ${g.hp}',
+                    '${tower ? g.tower.guardian : s.$3}${g.boss ? "首领  ·  剩余 ${g.tower.limit - g.elapsed} 秒" : "  ·  第 ${g.wave + 1}/5 波"}    ${g.hp - g.damage} / ${g.hp}',
                     14,
                   ),
                   const SizedBox(height: 4),
@@ -219,6 +244,32 @@ class _BattlefieldState extends State<Battlefield>
             ),
           ),
       ],
+    );
+  }
+}
+
+class CounterButton extends StatelessWidget {
+  final Game g;
+  final ValueChanged<VoidCallback> act;
+  const CounterButton(this.g, this.act, {super.key});
+  @override
+  Widget build(BuildContext context) {
+    final t = g.tower;
+    final wait = 3 - t.elapsed % 4;
+    final title = t.counter
+        ? '已锁定破绽'
+        : t.opening
+        ? '破阵！点我'
+        : t.broke
+        ? '破阵成功'
+        : wait >= t.limit - t.elapsed
+        ? '决胜时刻'
+        : '破阵 · ${wait}s';
+    return button(
+      title,
+      t.opening ? () => act(t.intercept) : null,
+      active: t.opening,
+      icon: 'sword',
     );
   }
 }

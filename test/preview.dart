@@ -214,5 +214,40 @@ void main() {
       find.byType(Campaign),
       matchesGoldenFile('../docs/screenshots/challenge.png'),
     );
+    final trial = Game(13)
+      ..train(1)
+      ..train(2)
+      ..wave = 4
+      ..mount = 3;
+    trial.levels[0] = 8;
+    trial.tower.cleared = 9;
+    await t.pumpWidget(
+      Campaign(_PreviewStore(trial), key: const ValueKey('trial')),
+    );
+    Future<void> snap(String scene) async {
+      await t.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 240));
+      });
+      await t.pump(const Duration(milliseconds: 450));
+      await expectLater(
+        find.byType(Campaign),
+        matchesGoldenFile('../docs/screenshots/$scene.png'),
+      );
+    }
+
+    await t.pump(const Duration(seconds: 1));
+    await snap('treasure');
+    await t.tap(find.text('奇珍 !'));
+    await t.pump();
+    await snap('vault');
+    await t.tap(find.text('无尽塔'));
+    await t.pump();
+    await t.tap(find.text('奇阵试炼'));
+    await t.pump();
+    await snap('draft');
+    await t.tap(find.textContaining(trial.tower.offers.first.name).first);
+    await t.pump();
+    await t.pump(const Duration(seconds: 3));
+    await snap('trial');
   });
 }

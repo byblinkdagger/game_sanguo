@@ -31,6 +31,11 @@ mixin Progression on GameState {
   }
 
   void toggleTower() {
+    if (tower.trial) {
+      tower.leave();
+      note = '已撤军 · 保留首通层数，军略清空';
+      return;
+    }
     tower.active = !tower.active;
     note = tower.active ? '限时 12 秒 · 击败守将自动登楼' : '已返回主线 · 塔内进度保留';
   }

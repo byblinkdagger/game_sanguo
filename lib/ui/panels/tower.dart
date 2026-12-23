@@ -1,4 +1,3 @@
-import 'package:sanguo/world/balance.dart';
 import 'package:flutter/material.dart';
 import '../../domain/game.dart';
 import '../shared/widgets.dart';
@@ -32,13 +31,13 @@ class TowerPanel extends StatelessWidget {
                   child: label(' 第 ${t.floor} 层  ·  ${t.guardian} ', 17, amber),
                 ),
               ),
-              Center(child: sprite('u${t.portrait}', 126)),
+              Center(child: sprite('u${t.portrait}', 116)),
               Align(
                 alignment: Alignment.bottomCenter,
                 child: ColoredBox(
                   color: ink,
                   child: label(
-                    ' 兵力 ${t.hp - t.damage} / ${t.hp}    限时 $bossSeconds 秒 ',
+                    ' 兵力 ${t.hp - t.damage} / ${t.hp}    限时 ${t.limit} 秒 ',
                     14,
                   ),
                 ),
@@ -64,8 +63,14 @@ class TowerPanel extends StatelessWidget {
                 14,
                 rarityColors[t.minimum],
               ),
-              label('每层攻击 +2%，每 5 层铜钱 +10%，每 10 层战法 +25%。', 13),
-              label('连续挑战，超时返回主线。退出保留本层剩余时间。', 13),
+              label('奇阵试炼 · 兵力 ×1.88～2.5 · 掉落保底升一档 · 精英必出奇珍', 13),
+              FittedBox(
+                child: label(
+                  t.report.isNotEmpty ? t.report : '连续爬塔可挂机，奇阵每层选阵与军略，切换将重打本层。',
+                  13,
+                  mint,
+                ),
+              ),
               Row(
                 children: [
                   button(
@@ -77,10 +82,25 @@ class TowerPanel extends StatelessWidget {
                     active: true,
                     icon: 'flag',
                   ),
-                  const SizedBox(width: 16),
-                  label(
-                    '建议秒伤 ${(t.hp / bossSeconds).ceil()}   ·   当前攻击 ${g.power}',
-                    14,
+                  const SizedBox(width: 6),
+                  if (!t.active)
+                    button(
+                      '奇阵试炼',
+                      () => act(() {
+                        t.begin(g.random);
+                        close();
+                      }),
+                      icon: 'crown',
+                    ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: label(
+                        '最高连破 ${t.best} 层 · 秒伤需 ${(t.hp / t.limit).ceil()}',
+                        13,
+                      ),
+                    ),
                   ),
                 ],
               ),

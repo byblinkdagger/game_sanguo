@@ -1,5 +1,6 @@
 import 'dart:convert';
 import '../domain/game.dart';
+import '../world/treasures.dart';
 import '../domain/tower.dart';
 import '../domain/builds.dart';
 
@@ -42,12 +43,34 @@ extension _TowerData on Tower {
     'elapsed': elapsed,
     'damage': damage,
     'active': active,
+    'trial': trial,
+    'counter': counter,
+    'drafting': drafting,
+    'stance': stance.index,
+    'offers': offers.map((e) => e.index).toList(),
+    'tactics': tactics.map((e) => e.index).toList(),
+    'streak': streak,
+    'best': best,
+    'report': report,
   };
   void load(Map data) {
     cleared = data['cleared'];
     elapsed = data['elapsed'];
     damage = data['damage'];
     active = data['active'];
+    trial = active && data['trial'] == true;
+    counter = trial && data['counter'] == true;
+    drafting = trial && data['drafting'] == true;
+    stance = Stance.values[data['stance'] ?? 0];
+    for (final i in data['offers'] ?? []) {
+      offers.add(Tactic.values[i]);
+    }
+    for (final i in data['tactics'] ?? []) {
+      tactics.add(Tactic.values[i]);
+    }
+    streak = data['streak'] ?? 0;
+    best = data['best'] ?? 0;
+    report = data['report'] ?? '';
   }
 }
 
@@ -60,6 +83,17 @@ extension GameSave on Game {
     'time': now,
     'summary': summary,
     'tower': tower.save(),
+    'vault': {
+      'ranks': vault.ranks,
+      'energy': vault.energy,
+      'armed': vault.armed,
+      'active': vault.active,
+      'dry': vault.dry,
+      'strikes': vault.strikes,
+      'unread': vault.unread.toList(),
+      'frenzy': vault.frenzy,
+      'farmKills': vault.farmKills,
+    },
     'stats': [
       gold,
       stage,
@@ -122,6 +156,18 @@ abstract final class SaveCodec {
     g.summary = map['summary'] ?? '';
     g.farm = map['farm'];
     if (map['tower'] != null) g.tower.load(map['tower']);
+    final v = map['vault'];
+    if (v != null) {
+      g.vault.ranks.setAll(0, List<int>.from(v['ranks']));
+      g.vault.energy = v['energy'] ?? 0;
+      g.vault.armed = v['armed'] ?? false;
+      g.vault.active = v['active'];
+      g.vault.dry = v['dry'];
+      g.vault.strikes = v['strikes'];
+      g.vault.unread.addAll(List<int>.from(v['unread']));
+      g.vault.farmKills = v['farmKills'] ?? 0;
+      g.vault.frenzy = v['frenzy'] ?? 0;
+    }
     g.catchUp(now - (map['time'] as int));
     return g;
   }

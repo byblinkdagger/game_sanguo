@@ -4,6 +4,7 @@ import '../world/campaign.dart';
 import '../world/generals.dart';
 import 'builds.dart';
 import 'tower.dart';
+import 'vault.dart';
 
 abstract class GameState {
   final ranks = List.filled(heroes.length, 0);
@@ -31,6 +32,7 @@ abstract class GameState {
   int get crit => min(
     100,
     build.crit +
+        tower.critical +
         (has(1) && boss ? 12 : 0) +
         (has(3) ? 3 * mount : 0) +
         (has(10) ? 6 * links : 0) +
@@ -70,6 +72,7 @@ abstract class GameState {
       round = 0;
   final build = Builds();
   final tower = Tower();
+  final vault = Vault();
   int get damage => tower.active ? tower.damage : campaignDamage;
   set damage(int n) {
     if (tower.active) {

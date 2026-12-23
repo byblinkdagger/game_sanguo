@@ -1,4 +1,6 @@
-import "challenge_page.dart";
+import 'panels/draft.dart';
+import 'panels/vault.dart';
+import 'challenge_page.dart';
 import 'package:flutter/material.dart';
 import '../domain/game.dart';
 import '../world/campaign.dart';
@@ -26,6 +28,7 @@ class _LandscapeState extends State<Landscape> {
   Game get g => widget.game;
   ValueChanged<VoidCallback> get act => widget.act;
   Widget content(Section section) => switch (section) {
+    Section.vault => VaultPanel(g, act),
     Section.team => Roster(g, act),
     Section.tower => TowerPanel(g, act, close),
     Section.gear => Armory(g, act),
@@ -93,7 +96,9 @@ class _LandscapeState extends State<Landscape> {
               ),
               Expanded(
                 child: page == null
-                    ? Battlefield(g, act)
+                    ? g.tower.drafting
+                          ? TrialDraft(g, act)
+                          : Battlefield(g, act)
                     : Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 18),
                         child: Column(
@@ -120,7 +125,9 @@ class _LandscapeState extends State<Landscape> {
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                           child: button(
                             item.title +
-                                (item == Section.missions && g.pending > 0
+                                ((item == Section.missions && g.pending > 0) ||
+                                        (item == Section.vault &&
+                                            g.vault.unread.isNotEmpty)
                                     ? ' !'
                                     : ''),
                             () => setState(

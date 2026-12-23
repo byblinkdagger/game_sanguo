@@ -1,4 +1,5 @@
 import 'formations.dart';
+import '../../world/treasures.dart';
 import 'package:flutter/material.dart';
 import '../../domain/game.dart';
 import '../shared/widgets.dart';
@@ -8,6 +9,12 @@ import '../../world/campaign.dart';
 import 'techniques.dart';
 
 class Units extends StatelessWidget {
+  static const scale = .92;
+  Widget scaled(Widget child) => Transform.scale(
+    scale: scale,
+    alignment: Alignment.bottomCenter,
+    child: child,
+  );
   final Game g;
   final double t;
   final int? enemyPortrait;
@@ -29,48 +36,60 @@ class Units extends StatelessWidget {
         return Positioned(
           left: x - 28,
           bottom: 28,
-          child: SizedBox(
-            width: 144,
-            height: 144,
-            child: Stack(
-              children: [
-                Positioned(
-                  left: 30,
-                  bottom: 46 + arc * 5,
-                  child: ClipRect(
-                    child: Align(
-                      heightFactor: .79,
-                      alignment: Alignment.topCenter,
-                      child: sprite('u$i', 84),
+          child: scaled(
+            SizedBox(
+              width: 144,
+              height: 144,
+              child: Stack(
+                children: [
+                  Positioned(
+                    left: 30,
+                    bottom: 46 + arc * 5,
+                    child: ClipRect(
+                      child: Align(
+                        heightFactor: .79,
+                        alignment: Alignment.topCenter,
+                        child: sprite('u$i', 84),
+                      ),
                     ),
                   ),
-                ),
-                Positioned(
-                  left: 0,
-                  bottom: 0,
-                  child: Image.asset(
-                    'assets/ride${g.mount}_${fx ? (t * 4).floor() % 4 : 0}.png',
-                    width: 144,
-                    height: 108,
-                    fit: BoxFit.contain,
-                    filterQuality: FilterQuality.none,
-                    gaplessPlayback: true,
+                  Positioned(
+                    left: 0,
+                    bottom: 0,
+                    child: Image.asset(
+                      'assets/ride${g.mount}_${fx ? (t * 4).floor() % 4 : 0}.png',
+                      width: 144,
+                      height: 108,
+                      fit: BoxFit.contain,
+                      filterQuality: FilterQuality.none,
+                      gaplessPlayback: true,
+                    ),
                   ),
-                ),
-                Positioned(
-                  left: 55,
-                  bottom: 38 + arc * 4,
-                  child: Container(width: 16, height: 20, color: ink),
-                ),
-              ],
+                  Positioned(
+                    left: 55,
+                    bottom: 38 + arc * 4,
+                    child: Container(width: 16, height: 20, color: ink),
+                  ),
+                ],
+              ),
             ),
           ),
         );
       }
+      final offset = !g.tower.trial || enemy || rank == 0
+          ? Offset.zero
+          : switch (g.tower.stance) {
+              Stance.spear =>
+                rank == 1 ? const Offset(-26, 65) : const Offset(65, -9),
+              Stance.wings =>
+                rank == 1 ? const Offset(10, 44) : const Offset(14, 78),
+              Stance.line => Offset.zero,
+            };
       final leap = attack == 1 && !enemy && rank == 0;
       return Positioned(
-        left: x,
+        left: x + offset.dx,
         bottom:
+            offset.dy +
             34 +
             (enemy
                 ? recoil * 8
@@ -80,7 +99,9 @@ class Units extends StatelessWidget {
         child: Transform.rotate(
           angle: enemy ? recoil * .14 : lunge * .13,
           alignment: Alignment.bottomCenter,
-          child: Transform.flip(flipX: enemy, child: sprite('u$i', size)),
+          child: scaled(
+            Transform.flip(flipX: enemy, child: sprite('u$i', size)),
+          ),
         ),
       );
     }
@@ -156,7 +177,7 @@ class Units extends StatelessWidget {
             child: ColoredBox(
               color: ink.withAlpha(200),
               child: label(
-                '${g.critical ? "暴击 " : ""}-${g.hit}',
+                '${g.tower.broke ? "破阵 " : ""}${g.critical ? "暴击 " : ""}-${g.hit}',
                 g.critical ? 24 : 19,
                 skill ? amber : cream,
               ),
