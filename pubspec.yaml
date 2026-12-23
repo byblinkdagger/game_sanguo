@@ -1,0 +1,18 @@
+name: sanguo
+description: 三国闲战
+publish_to: none
+version: 0.7.0+7
+environment:
+  sdk: ^3.9.2
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: 2.5.5
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/
