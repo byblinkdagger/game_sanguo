@@ -1,4 +1,4 @@
-# 三国闲战
+# <img src="android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png" width="48" alt="关羽"> 三国闲战
 
 **给上班族朋友做的单机像素挂机游戏。** 开会前派刘关张去打黄巾，午休时回来看看，关羽有没有捡到一件值得留下的传说装备。
 
@@ -6,7 +6,7 @@
 
 **v0.7.0 · 好友试玩版**　｜　23 场战役　｜　18 名武将　｜　12 组羁绊　｜　离线最多结算 8 小时
 
-[玩法与配队](docs/guide.md) · [代码架构](docs/architecture.md) · [内测分发](docs/distribution.md) · [AI 开发历程](#ai-开发历程)
+[玩法与配队](docs/guide.md) · [代码架构](docs/architecture.md) · [手动打包](https://github.com/byblinkdagger/game_sanguo/actions/workflows/release.yml) · [内测分发](docs/distribution.md) · [AI 开发历程](#ai-开发历程)
 
 ## 来试玩的朋友
 
@@ -14,8 +14,8 @@
 
 | 设备 | 该下载什么 | 当前状态 |
 | --- | --- | --- |
-| Android 手机 | `.apk` | 已构建调试包，等待更多机型反馈 |
-| Windows x64 | 包含 `sanguo.exe` 的完整 ZIP | 已有桌面工程，待 Windows 构建和实机验证。解压整个目录再启动 |
+| Android 手机 | `.apk` | 已构建 Release 包，更新前请核对签名 |
+| Windows x64 | 包含 `sanguo.exe` 的完整 ZIP | 支持云端打包。完整解压后启动，待更多实机反馈 |
 | iPhone / iPad | 暂无安装包 | 有 iOS 工程，尚未签名分发 |
 
 **存档跟着设备走。** 手机和电脑进度独立，暂时没有云同步。更新时请保留原应用，遇到无法覆盖安装的情况先反馈，避免卸载丢档。

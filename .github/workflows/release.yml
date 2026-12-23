@@ -1,0 +1,112 @@
+name: Release
+run-name: Release · ${{ inputs.platform }} · ${{ github.ref_name }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: 选择打包平台
+        type: choice
+        required: true
+        default: Both
+        options:
+          - Both
+          - Android
+          - Windows
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: '3.35.6'
+
+jobs:
+  android:
+    if: inputs.platform == 'Android' || inputs.platform == 'Both'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Flutter
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get --enforce-lockfile
+      - name: Build and verify APK
+        id: apk
+        env:
+          STORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SANGUO_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          SANGUO_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          SANGUO_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          version=$(awk '/^version:/ {print $2}' pubspec.yaml)
+          name="sanguo-v${version%+*}-android"
+          if [[ -n "$STORE_BASE64$SANGUO_STORE_PASSWORD$SANGUO_KEY_ALIAS$SANGUO_KEY_PASSWORD" ]]; then
+            : "${STORE_BASE64:?Missing keystore}" "${SANGUO_STORE_PASSWORD:?Missing store password}"
+            : "${SANGUO_KEY_ALIAS:?Missing alias}" "${SANGUO_KEY_PASSWORD:?Missing key password}"
+            export SANGUO_KEYSTORE_PATH="$RUNNER_TEMP/sanguo.keystore"
+            trap 'rm -f "$SANGUO_KEYSTORE_PATH"' EXIT
+            umask 077
+            printf '%s' "$STORE_BASE64" | base64 --decode > "$SANGUO_KEYSTORE_PATH"
+            unset STORE_BASE64
+          else
+            echo "::warning::临时签名仅供测试，无法保证覆盖安装。请配置 Android 签名 Secrets 后再分发。"
+            name="$name-preview"
+          fi
+          flutter build apk --release --no-pub
+          cp build/app/outputs/flutter-apk/app-release.apk "$name.apk"
+          tools=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$tools" verify --print-certs "$name.apk"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.apk.outputs.name }}
+          path: ${{ steps.apk.outputs.name }}.apk
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+
+  windows:
+    if: inputs.platform == 'Windows' || inputs.platform == 'Both'
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Flutter
+        shell: pwsh
+        run: |
+          git clone --depth 1 --branch "$env:FLUTTER_VERSION" https://github.com/flutter/flutter.git "$env:RUNNER_TEMP/flutter"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          "$env:RUNNER_TEMP/flutter/bin" >> $env:GITHUB_PATH
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter build windows --release --no-pub
+      - name: Check bundle and include the Visual C++ runtime
+        id: bundle
+        shell: pwsh
+        run: |
+          $dir = 'build/windows/x64/runner/Release'
+          $vs = & "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe" -latest -property installationPath
+          $crt = Get-ChildItem "$vs/VC/Redist/MSVC/*/x64/Microsoft.VC143.CRT" -Directory | Sort-Object FullName -Descending | Select-Object -First 1
+          if (!$crt) { throw 'Missing VC runtime' }
+          Copy-Item "$($crt.FullName)/*.dll" $dir -Force
+          foreach ($f in 'sanguo.exe','flutter_windows.dll','data/app.so','data/icudtl.dat','data/flutter_assets/assets/u0.png','msvcp140.dll','vcruntime140.dll') {
+            if (!(Test-Path "$dir/$f")) { throw "Missing $f" }
+          }
+          $version = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([^+\s]+)').Matches[0].Groups[1].Value
+          "name=sanguo-v$version-windows-x64" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.bundle.outputs.name }}
+          path: build/windows/x64/runner/Release/
+          if-no-files-found: error
+          retention-days: 7

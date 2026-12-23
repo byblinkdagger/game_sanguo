@@ -5,6 +5,8 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val releaseStore = System.getenv("SANGUO_KEYSTORE_PATH")
+
 android {
     namespace = "cn.sanguo.sanguo"
     compileSdk = flutter.compileSdkVersion
@@ -30,11 +32,22 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (releaseStore != null) {
+            create("distribution") {
+                storeFile = file(releaseStore)
+                storePassword = System.getenv("SANGUO_STORE_PASSWORD")
+                keyAlias = System.getenv("SANGUO_KEY_ALIAS")
+                keyPassword = System.getenv("SANGUO_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(
+                if (releaseStore != null) "distribution" else "debug"
+            )
         }
     }
 }
