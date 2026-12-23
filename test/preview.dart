@@ -1,3 +1,4 @@
+import 'package:sanguo/ui/launch_scene.dart';
 import 'package:sanguo/application/game_session.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -249,5 +250,65 @@ void main() {
     await t.pump();
     await t.pump(const Duration(seconds: 3));
     await snap('trial');
+    final crit = Game(3)
+      ..kills = 15843
+      ..claims = 264
+      ..stage = 14
+      ..team = [15, 9, 3]
+      ..wave = 4
+      ..mount = 4
+      ..charge = 1;
+    crit.levels[15] = 40;
+    for (int slot = 0; slot < 4; slot++) {
+      crit.build.loot(slot, 90, crit.random, grade: 4);
+    }
+    crit.levels[9] = crit.levels[3] = 3;
+    crit.damage = (crit.hp + 1) ~/ 2;
+    crit.tower.cleared = 30;
+    await t.pumpWidget(
+      Campaign(_PreviewStore(crit), key: const ValueKey('critical')),
+    );
+    await t.pump(const Duration(seconds: 1));
+    await snap('critical');
+    await t.tap(find.textContaining('军令').first);
+    await t.pump();
+    await t.tap(find.text('成就战报'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 450));
+    await t.tap(find.text('分享').at(1));
+    await t.pump();
+    await snap('honors');
+    crit
+      ..feed = 18
+      ..gold = 6500;
+    crit.horseRanks[4] = 2;
+    crit.build.learned.addAll([0, 1, 2, 9, 3, 4]);
+    crit.build.savePlan(0);
+    await t.pumpWidget(
+      Campaign(_PreviewStore(crit), key: const ValueKey('camp')),
+    );
+    for (final page in ['坐骑', '军令', '天赋']) {
+      await t.tap(find.textContaining(page).last);
+      await t.pump();
+      await snap({'坐骑': 'stable', '军令': 'orders', '天赋': 'plans'}[page]!);
+    }
+    await t.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData.dark(),
+        home: LaunchScene(ready: true, failed: false, onTap: () {}),
+      ),
+    );
+    await t.runAsync(() async {
+      await precacheImage(
+        const AssetImage('assets/dusk.png'),
+        t.element(find.byType(LaunchScene)),
+      );
+    });
+    await t.pump(const Duration(milliseconds: 1200));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('../docs/screenshots/launch.png'),
+    );
   });
 }

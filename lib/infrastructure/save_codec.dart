@@ -15,6 +15,7 @@ extension _BuildData on Builds {
     'traits': traits,
     'worn': worn,
     'skills': learned.toList(),
+    'plans': plans.map((p) => p.toList()).toList(),
     'cd': cooldown,
     'auto': auto,
     'fx': fx,
@@ -31,6 +32,11 @@ extension _BuildData on Builds {
     traits.setAll(0, List<int>.from(data['traits']));
     worn.setAll(0, List<int>.from(data['worn']));
     learned.addAll(List<int>.from(data['skills']));
+    if (data['plans'] != null) {
+      for (int i = 0; i < plans.length; i++) {
+        plans[i].addAll(List<int>.from(data['plans'][i]));
+      }
+    }
     cooldown = data['cd'];
     auto = data['auto'];
     fx = data['fx'];
@@ -77,6 +83,13 @@ extension _TowerData on Tower {
 extension GameSave on Game {
   String save(int now) => jsonEncode({
     'legacyKills': legacyKills,
+    'sound': sound,
+    'stable': ownedMount,
+    'feed': feed,
+    'horseRanks': horseRanks,
+    'orderTiers': orderTiers,
+    'bestCrit': bestCrit,
+    'counterKills': counterKills,
     'ranks': ranks,
     'bondTurn': bondTurn,
     'rotation': [turn, charge, shout, charm, expeditions, coinFraction],
@@ -117,6 +130,8 @@ abstract final class SaveCodec {
     final g = Game();
     if (data == null) return g;
     final map = jsonDecode(data);
+    g.bestCrit = map['bestCrit'] ?? 0;
+    g.counterKills = map['counterKills'] ?? 0;
     g.bondTurn = map['bondTurn'] ?? 0;
     if (map['ranks'] != null) {
       g.ranks.setAll(0, List<int>.from(map['ranks']));
@@ -135,6 +150,15 @@ abstract final class SaveCodec {
     g.damage = s[3];
     g.elapsed = s[4];
     g.mount = s[5];
+    g.stable = map['stable'] ?? g.mount;
+    g.feed = map['feed'] ?? 0;
+    g.sound = map['sound'] == true;
+    if (map['horseRanks'] != null) {
+      g.horseRanks.setAll(0, List<int>.from(map['horseRanks']));
+    }
+    if (map['orderTiers'] != null) {
+      g.orderTiers.setAll(0, List<int>.from(map['orderTiers']));
+    }
     g.kills = s[6];
     g.claims = s[7];
     if (map['legacyKills'] == null) {

@@ -1,3 +1,4 @@
+import '../shared/battle_audio.dart';
 import 'auto_skill.dart';
 import 'relic_fx.dart';
 import 'package:flutter/material.dart';
@@ -49,6 +50,16 @@ class _BattlefieldState extends State<Battlefield>
   void didUpdateWidget(Battlefield old) {
     super.didUpdateWidget(old);
     if (sequence != widget.game.sequence) {
+      final cue = BattleAudio.cue(widget.game, sequence);
+      if (cue != null && !widget.clean) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted &&
+              TickerMode.of(context) &&
+              ModalRoute.of(context)?.isCurrent == true) {
+            BattleAudio.emit(context, cue);
+          }
+        });
+      }
       sequence = widget.game.sequence;
       anim.forward(from: 0);
     }
@@ -109,8 +120,12 @@ class _BattlefieldState extends State<Battlefield>
           Positioned.fill(
             child: AnimatedBuilder(
               animation: anim,
-              builder: (_, _) =>
-                  TreasureEffect(g.vault, anim.value, g.build.fx),
+              builder: (_, _) => TreasureEffect(
+                g.vault,
+                anim.value,
+                g.build.fx,
+                critical: g.critical,
+              ),
             ),
           ),
         if (!pip && g.vault.active >= 0)

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../domain/game.dart';
 import '../shared/widgets.dart';
 import '../../world/equipment.dart';
+import '../../world/balance.dart';
 
 class TowerPanel extends StatelessWidget {
   final Game g;
@@ -52,7 +53,11 @@ class TowerPanel extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              label('已通关 ${t.cleared} 层   ·   全队永久加成', 17, amber),
+              label(
+                '已通关 ${t.cleared} 层   ·   本层${t.elite ? "精英" : ""}兵力 +${towerBonus(t.floor)}%',
+                17,
+                amber,
+              ),
               label(
                 '攻击 +${t.attack}%    铜钱 +${t.coins}%    战法 +${t.burst}%',
                 15,

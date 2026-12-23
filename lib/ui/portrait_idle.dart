@@ -239,6 +239,11 @@ class PortraitIdle extends StatelessWidget {
                             '奇阵试炼 · 军略三选一',
                             () => act(() => t.begin(g.random)),
                           ),
+                        button(
+                          '成就战报',
+                          () => Navigator.pushNamed(context, '/honors'),
+                          icon: 'trophy',
+                        ),
                         ExpansionTile(
                           title: label(
                             '奇珍阁  ${g.vault.found}/4 ${g.vault.unread.isEmpty ? "" : "· 新"}',

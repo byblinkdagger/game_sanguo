@@ -39,7 +39,7 @@ mixin Combat on GameState, Rewards {
       _ => 0,
     };
     if (i == 17) expeditions = min(4, expeditions + 1);
-    return amount;
+    return amount + (build.learned.contains(10) ? 110 : 0);
   }
 
   void toggleAuto() => build.auto = !build.auto;
@@ -71,10 +71,13 @@ mixin Combat on GameState, Rewards {
     if (skill) build.cooldown = build.learned.contains(4) ? 5 : 8;
     final multiplier =
         (skill ? burst : normal) + (who >= 0 ? technique(who) : 0);
-    final ratio = critical
-        ? 200 + (has(9) ? 40 : 0) + (has(15) ? 8 * elapsed : 0)
+    critPercent = critical
+        ? 200 +
+              (build.learned.contains(9) ? 50 : 0) +
+              (has(9) ? 40 : 0) +
+              (has(15) ? 8 * elapsed : 0)
         : 100;
-    hit = base * multiplier * ratio ~/ 10000;
+    hit = base * multiplier * critPercent ~/ 10000;
     hit += vault.trigger(
       hit: hit,
       power: base,
@@ -89,6 +92,9 @@ mixin Combat on GameState, Rewards {
     hit = tower.modify(hit, crit: critical, hero: who >= 0);
     damage += hit;
     defeated = damage >= hp;
+    lastCounter = tower.broke;
+    if (critical) bestCrit = max(bestCrit, hit);
+    if (defeated && lastCounter) counterKills++;
     resolveStrike();
   }
 
@@ -125,6 +131,7 @@ mixin Combat on GameState, Rewards {
     for (int i = 0; i < count && !tower.drafting; i++) {
       tick();
     }
+    silentSequence = sequence;
     if (count == 0) note = '战斗继续 · 打开养成面板也能自动刷宝';
     if (count > 0) {
       summary =

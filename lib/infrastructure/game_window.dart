@@ -2,6 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 abstract final class GameWindow {
+  static bool get canShareImage =>
+      defaultTargetPlatform == TargetPlatform.android;
+  static Future<bool> shareImage(Uint8List png) async =>
+      await _channel.invokeMethod<bool>('shareImage', png) ?? false;
   static bool get windows => defaultTargetPlatform == TargetPlatform.windows;
   static const _channel = MethodChannel('sanguo/window');
   static Future<void> orient(bool vertical) => windows
@@ -23,6 +27,16 @@ abstract final class GameWindow {
               if (call.method == 'pipChanged') callback(call.arguments == true);
             },
     );
+  }
+
+  static Future<void> cue(String name) async {
+    try {
+      await _channel.invokeMethod<void>('cue', name);
+    } on PlatformException {
+      return;
+    } on MissingPluginException {
+      return;
+    }
   }
 
   static Future<bool> mini() async {

@@ -1,4 +1,5 @@
 import '../world/balance.dart';
+import '../world/camp.dart';
 import 'dart:math';
 import '../world/campaign.dart';
 import '../world/generals.dart';
@@ -32,6 +33,7 @@ abstract class GameState {
   int get crit => min(
     100,
     build.crit +
+        riding(3) +
         tower.critical +
         (has(1) && boss ? 12 : 0) +
         (has(3) ? 3 * mount : 0) +
@@ -70,6 +72,12 @@ abstract class GameState {
       kills = 0,
       claims = 0,
       round = 0;
+  bool sound = false;
+  int stable = 0, feed = 0;
+  final horseRanks = List.filled(mounts.length, 0);
+  final orderTiers = List.filled(OrderType.values.length, 0);
+  int get ownedMount => max(stable, mount);
+  int riding(int i) => mount == i ? horseRanks[i] * ridingRates[i] : 0;
   final build = Builds();
   final tower = Tower();
   final vault = Vault();
@@ -93,17 +101,20 @@ abstract class GameState {
 
   int get burst =>
       build.burst +
+      riding(2) +
       tower.burst +
       (has(7) ? 55 : 0) +
       (has(8) ? 25 * build.learned.where((i) => i >= 3 && i <= 5).length : 0);
-  int get coins => build.coins + tower.coins + (has(4) ? 20 : 0);
+  int get coins => build.coins + riding(1) + tower.coins + (has(4) ? 20 : 0);
   String get location =>
       tower.active ? '无尽塔 · 第 ${tower.floor} 层' : stages[stage].$2;
   List<int> levels = List.filled(heroes.length, 0)..first = 1, team = [0];
   List<int> get gear => [
     for (final i in build.worn) i < 0 ? 0 : build.attack(i),
   ];
-  int hit = 0, sequence = 0;
+  int hit = 0, sequence = 0, silentSequence = -1;
+  int critPercent = 100, bestCrit = 0, counterKills = 0;
+  bool lastCounter = false;
   bool special = false, critical = false, defeated = false;
   bool farm = false;
   String note = '主公，招募关羽、张飞可激活桃园结义';
@@ -112,11 +123,13 @@ abstract class GameState {
   int get power =>
       ((team.fold<int>(0, (a, i) => a + attack(i)) +
           gear.reduce((a, b) => a + b) +
-          mount * 15) *
+          mount * 15 +
+          horseRanks[mount] * 4) *
       (100 +
           bonus +
           extraAttack +
           tower.attack +
+          (boss ? riding(4) : 0) +
           build.stat(0) +
           (build.learned.contains(0) ? 15 : 0) +
           (boss && build.learned.contains(1) ? 35 : 0)) ~/

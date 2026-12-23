@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../domain/game.dart';
 import '../shared/widgets.dart';
 import '../../world/generals.dart';
+import '../../world/campaign.dart';
 
 class Roster extends StatefulWidget {
   final Game g;
@@ -58,7 +59,9 @@ class _RosterState extends State<Roster> {
                                         g.has(j) ? mint : cream,
                                       ),
                                       label(
-                                        '${generals[j].skill}  Lv.${g.levels[j]}',
+                                        g.difficulty < g.requiredWins(j)
+                                            ? '通关 · ${stages[g.requiredWins(j) - 1].$2}'
+                                            : '${generals[j].skill}  Lv.${g.levels[j]}',
                                         12,
                                         amber,
                                       ),
@@ -72,7 +75,7 @@ class _RosterState extends State<Roster> {
                       ),
                       button(
                         '${g.levels[j] == 0 ? "招募" : "升级"}  ${g.cost(j)} 铜',
-                        g.gold >= g.cost(j)
+                        g.canTrain(j)
                             ? () => act(() {
                                 g.train(j);
                                 focus = j;
@@ -95,7 +98,11 @@ class _RosterState extends State<Roster> {
               Row(
                 children: [
                   label(
-                    '${heroes[i]}  ·  ${g.levels[i] > 0 ? "攻击 ${g.attack(i)}" : "未招募"}',
+                    '${heroes[i]}  ·  ${g.levels[i] > 0
+                        ? "攻击 ${g.attack(i)}"
+                        : g.difficulty < g.requiredWins(i)
+                        ? "通关${stages[g.requiredWins(i) - 1].$2}可招募"
+                        : "未招募"}',
                     16,
                     cream,
                   ),

@@ -1,3 +1,4 @@
+import '../shared/battle_audio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../domain/game.dart';
@@ -40,6 +41,17 @@ class SettingsPanel extends StatelessWidget {
           '暗屏挂机',
           '黑底精简显示，双击退出。Android 同时调暗并保持亮屏。',
           [button('进入暗屏', dim)],
+        ),
+        line(
+          Icon(g.sound ? Icons.volume_up : Icons.volume_off, color: amber),
+          '战斗音效',
+          '普攻、暴击、战法与奇珍 · 后台和暗屏静音。',
+          [
+            button(g.sound ? '音效 · 开' : '音效 · 关', () {
+              act(() => g.sound = !g.sound);
+              BattleAudio.emit(context, g.sound ? 'skill' : 'stop');
+            }, active: g.sound),
+          ],
         ),
         line(sprite('sword', 32, amber), '自动战法', '每次就绪自动施放，多组羁绊轮换特效，离线生效。', [
           button(

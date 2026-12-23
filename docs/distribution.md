@@ -80,7 +80,7 @@ tool\build_windows.cmd
 也可在已登录 GitHub CLI 的仓库根目录执行下列命令。示例要求远端已有同名标签，创建后仍是草稿。
 
 ```sh
-gh release create v0.7.0 build/app/outputs/flutter-apk/app-release.apk --verify-tag --draft --prerelease --title "三国闲战 v0.7.0 好友试玩" --notes "Android 内测。请反馈首次卡关、挂机收益和存档问题。"
+gh release create v0.7.0 build/app/outputs/flutter-apk/app-release.apk --verify-tag --draft --prerelease --title "三国摸鱼传 v0.7.0 好友试玩" --notes "Android 内测。请反馈首次卡关、挂机收益和存档问题。"
 ```
 
 有经过验证的 Windows 成品后，可在发布草稿前补传。

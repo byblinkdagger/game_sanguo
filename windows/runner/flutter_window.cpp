@@ -1,6 +1,31 @@
 #include "flutter_window.h"
 
 #include <optional>
+#include <flutter/method_channel.h>
+#include <flutter/standard_method_codec.h>
+#include <mmsystem.h>
+#include <string>
+#pragma comment(lib, "winmm.lib")
+
+namespace {
+void PlayCue(const std::string& name) {
+  if (name == "stop") {
+    PlaySoundW(nullptr, nullptr, 0);
+    return;
+  }
+  if (name != "hit" && name != "critical" &&
+      name != "skill" && name != "loot") return;
+  wchar_t path[MAX_PATH];
+  const DWORD count = GetModuleFileNameW(nullptr, path, MAX_PATH);
+  if (!count || count >= MAX_PATH) return;
+  std::wstring file(path, count);
+  file.resize(file.find_last_of(L'\\') + 1);
+  file += L"data\\flutter_assets\\assets\\";
+  file.append(name.begin(), name.end());
+  file += L".wav";
+  PlaySoundW(file.c_str(), nullptr, SND_FILENAME | SND_ASYNC | SND_NODEFAULT);
+}
+}  // namespace
 
 #include "flutter/generated_plugin_registrant.h"
 
@@ -25,6 +50,19 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
+  flutter::MethodChannel<flutter::EncodableValue> audio(
+      flutter_controller_->engine()->messenger(), "sanguo/window",
+      &flutter::StandardMethodCodec::GetInstance());
+  audio.SetMethodCallHandler([](const auto& call, auto result) {
+    if (call.method_name() != "cue" || !call.arguments()) {
+      result->NotImplemented();
+      return;
+    }
+    if (auto name = std::get_if<std::string>(call.arguments())) {
+      PlayCue(*name);
+    }
+    result->Success();
+  });
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {

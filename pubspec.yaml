@@ -1,7 +1,7 @@
 name: sanguo
-description: 三国闲战
+description: 三国摸鱼传
 publish_to: none
-version: 0.8.0+8
+version: 0.10.0+10
 environment:
   sdk: ^3.9.2
 dependencies:

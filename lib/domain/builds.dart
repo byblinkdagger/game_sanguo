@@ -1,5 +1,6 @@
 import 'dart:math';
 import '../world/equipment.dart';
+import '../world/camp.dart';
 
 class Builds {
   final quality = List.filled(16, 0);
@@ -37,9 +38,45 @@ class Builds {
   bool auto = false, fx = true;
   int cooldown = 0;
   int count(int set) => worn.where((i) => i >= 0 && i ~/ 4 == set).length;
-  int points(int kills) => min(5, 2 + kills ~/ 30) - learned.length;
-  bool available(int i) =>
-      !learned.contains(i) && (i % 3 == 0 || learned.contains(i - 1));
+  final plans = List.generate(2, (_) => <int>{});
+  int budget(int kills) => 2 + talentThresholds.where((n) => n <= kills).length;
+  int points(int kills) => budget(kills) - learned.length;
+  bool available(int i) {
+    if (i < 0 || i >= 12 || learned.contains(i)) return false;
+    if (i >= 9) {
+      return learned.contains((i - 9) * 3 + 2) && !learned.any((v) => v >= 9);
+    }
+    return i % 3 == 0 || learned.contains(i - 1);
+  }
+
+  bool refundable(int i) =>
+      learned.contains(i) &&
+      (i >= 9 || !learned.contains(i % 3 == 2 ? 9 + i ~/ 3 : i + 1));
+  void refund(int i) {
+    if (refundable(i)) learned.remove(i);
+  }
+
+  void savePlan(int slot) {
+    if (learned.isEmpty) return;
+    plans[slot]
+      ..clear()
+      ..addAll(learned);
+  }
+
+  void usePlan(int slot, int kills) {
+    final plan = plans[slot];
+    if (plan.isEmpty || plan.length > budget(kills)) return;
+    final check = Builds();
+    for (final i in plan.toList()..sort()) {
+      check.learn(i, kills);
+    }
+    if (check.learned.length == plan.length) {
+      learned
+        ..clear()
+        ..addAll(plan);
+    }
+  }
+
   void learn(int i, int kills) {
     if (available(i) && points(kills) > 0) learned.add(i);
   }
@@ -56,7 +93,7 @@ class Builds {
 
   bool loot(int i, int value, Random rng, {int grade = 0}) {
     if (items[i] >= value && quality[i] >= grade) {
-      salvage([1, 2, 4, 10, 30, 100][grade]);
+      salvage([1, 2, 4, 10, 30, 100][grade] * (learned.contains(11) ? 2 : 1));
       return false;
     }
     quality[i] = max(grade, quality[i]);

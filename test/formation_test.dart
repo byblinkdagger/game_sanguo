@@ -61,10 +61,14 @@ void main() {
       expect(game.hp, base * 4 * (100 + (i - 11).clamp(0, 11) * 3) ~/ 100);
     }
     game.toggleTower();
-    for (int i = 1; i <= 45; i++) {
+    for (int i = 1; i <= 80; i++) {
       game.tower.cleared = i - 1;
       final base = (120 + 45 * i + 9 * i * i) * (i % 5 == 0 ? 3 : 2);
-      expect(game.hp, base * (100 + (i - 20).clamp(0, 20)) ~/ 200);
+      final increase =
+          (i - 2).clamp(0, 20) * 3 +
+          (i - 22).clamp(0, 40) +
+          (i % 5 == 0 ? 12 : 0);
+      expect(game.hp, base * (100 + increase) ~/ 200);
     }
   });
   testWidgets('every bond draws its mapped effect', (t) async {

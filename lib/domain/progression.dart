@@ -47,10 +47,17 @@ mixin Progression on GameState {
   }
 
   int get goal => legacyKills + (claims + 1) * missionKills;
-  int get horseCost => horsePrices[mount];
+  int get horseCost => horsePrices[ownedMount];
+  int get horseWins => horseStages[ownedMount];
+  bool get canRide =>
+      ownedMount < mounts.length - 1 &&
+      difficulty >= horseWins &&
+      gold >= horseCost;
+  int requiredWins(int i) => levels[i] > 0 ? 0 : recruits[i].wins;
+  bool canTrain(int i) => difficulty >= requiredWins(i) && gold >= cost(i);
   int cost(int i) => trainingCost(i, levels[i]);
   void train(int i) {
-    if (gold < cost(i)) return;
+    if (!canTrain(i)) return;
     gold -= cost(i);
     if (++levels[i] == 1 && team.length < 3) team.add(i);
     note = '${heroes[i]} 已达 Lv.${levels[i]}';
@@ -71,9 +78,10 @@ mixin Progression on GameState {
   }
 
   void ride() {
-    if (mount < mounts.length - 1 && gold >= horseCost) {
+    if (canRide) {
       gold -= horseCost;
-      mount++;
+      mount = ownedMount + 1;
+      stable = mount;
     }
   }
 
@@ -83,7 +91,8 @@ mixin Progression on GameState {
       final n = pending;
       gold += missionCoins * n;
       claims += n;
-      note = '军令达成，获得 ${missionCoins * n} 铜钱';
+      feed += n;
+      note = '军令达成，获得 ${missionCoins * n} 铜钱 · +$n 草料';
     }
   }
 

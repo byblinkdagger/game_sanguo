@@ -1,4 +1,5 @@
 import 'dart:math';
+import '../world/title.dart';
 import '../world/generals.dart';
 import 'game.dart';
 
@@ -61,7 +62,7 @@ class FriendChallenge {
   }
 
   String invitation([String? score]) => [
-    '【三国闲战 · 好友挑战】$seconds 秒内击败${heroes[enemy]}！',
+    '【$gameTitle · 好友挑战】$seconds 秒内击败${heroes[enemy]}！',
     if (score != null) score,
     '挑战码 $code',
     '复制整段，打开游戏 → 好友挑战 → 粘贴导入。六选三，看谁更快！',

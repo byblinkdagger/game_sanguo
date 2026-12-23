@@ -1,4 +1,5 @@
 import 'formations.dart';
+import 'critical_hit.dart';
 import '../../world/treasures.dart';
 import 'package:flutter/material.dart';
 import '../../domain/game.dart';
@@ -170,15 +171,17 @@ class Units extends StatelessWidget {
               ),
             ),
           ),
-        if (t > .25 && t < .94 && g.hit > 0)
+        if (t > .25 && t < .94 && g.hit > 0 && g.critical)
+          CriticalHit(g.hit, g.critPercent, t, counter: g.lastCounter, fx: fx)
+        else if (t > .25 && t < .94 && g.hit > 0)
           Positioned(
             left: 490 + t * 40,
             bottom: 128 + t * 68,
             child: ColoredBox(
               color: ink.withAlpha(200),
               child: label(
-                '${g.tower.broke ? "破阵 " : ""}${g.critical ? "暴击 " : ""}-${g.hit}',
-                g.critical ? 24 : 19,
+                '${g.lastCounter ? "破阵 " : ""}-${g.hit}',
+                g.lastCounter ? 22 : 19,
                 skill ? amber : cream,
               ),
             ),

@@ -163,7 +163,14 @@ class TreasureEffect extends StatelessWidget {
   final Vault vault;
   final double time;
   final bool fx;
-  const TreasureEffect(this.vault, this.time, this.fx, {super.key});
+  final bool critical;
+  const TreasureEffect(
+    this.vault,
+    this.time,
+    this.fx, {
+    this.critical = false,
+    super.key,
+  });
   @override
   Widget build(BuildContext context) {
     final loot = vault.glow == 3 || (vault.glow > 0 && !vault.unleashed);
@@ -179,7 +186,9 @@ class TreasureEffect extends StatelessWidget {
           if (fx && (!loot || vault.glow == 3))
             CustomPaint(painter: RelicBurst(time, r ?? Relic.seal, loot)),
           Align(
-            alignment: loot
+            alignment: critical
+                ? const Alignment(-.43, .03)
+                : loot
                 ? const Alignment(0, -.28)
                 : const Alignment(.55, -.38),
             child: Container(

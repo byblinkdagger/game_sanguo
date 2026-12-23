@@ -1,3 +1,5 @@
+import 'panels/stable.dart';
+import 'panels/orders.dart';
 import 'panels/draft.dart';
 import 'panels/vault.dart';
 import 'challenge_page.dart';
@@ -33,6 +35,8 @@ class _LandscapeState extends State<Landscape> {
     Section.tower => TowerPanel(g, act, close),
     Section.gear => Armory(g, act),
     Section.talents => Talents(g, act),
+    Section.mounts => Stable(g, act),
+    Section.missions => Orders(g, act),
     _ => Journal(g, act, section),
   };
   @override
@@ -125,7 +129,9 @@ class _LandscapeState extends State<Landscape> {
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                           child: button(
                             item.title +
-                                ((item == Section.missions && g.pending > 0) ||
+                                ((item == Section.missions &&
+                                            (g.pending > 0 ||
+                                                g.readyOrders > 0)) ||
                                         (item == Section.vault &&
                                             g.vault.unread.isNotEmpty)
                                     ? ' !'

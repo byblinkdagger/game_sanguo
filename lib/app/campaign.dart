@@ -1,8 +1,11 @@
+import '../world/title.dart';
+import '../ui/shared/battle_audio.dart';
 import 'package:flutter/material.dart';
 import '../application/game_session.dart';
 import '../infrastructure/game_window.dart';
 import '../ui/battle/field.dart';
 import '../ui/landscape.dart';
+import '../ui/honors_page.dart';
 import '../ui/portrait_idle.dart';
 import '../ui/panels/settings.dart';
 import '../ui/shared/widgets.dart';
@@ -18,6 +21,26 @@ class _CampaignState extends State<Campaign> with WidgetsBindingObserver {
   late final GameSession session;
   late bool vertical;
   bool dark = false, pip = false, settings = false;
+  final lastCue = Stopwatch();
+  void play(String name) {
+    if (name == 'stop') {
+      lastCue.stop();
+      GameWindow.cue(name);
+      return;
+    }
+    if (!session.game.sound ||
+        dark ||
+        pip ||
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+      return;
+    }
+    if (lastCue.isRunning && lastCue.elapsedMilliseconds < 500) return;
+    lastCue
+      ..reset()
+      ..start();
+    GameWindow.cue(name);
+  }
+
   final messenger = GlobalKey<ScaffoldMessengerState>();
   @override
   void initState() {
@@ -36,6 +59,7 @@ class _CampaignState extends State<Campaign> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed && lastCue.isRunning) play('stop');
     session.setRunning(
       state == AppLifecycleState.resumed ||
           ((pip || GameWindow.windows) && state == AppLifecycleState.inactive),
@@ -46,6 +70,7 @@ class _CampaignState extends State<Campaign> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     GameWindow.listen(null);
+    if (lastCue.isRunning) play('stop');
     session.dispose();
     super.dispose();
   }
@@ -64,6 +89,7 @@ class _CampaignState extends State<Campaign> with WidgetsBindingObserver {
       dark = on;
       settings = false;
     });
+    if (on && lastCue.isRunning) play('stop');
     GameWindow.dim(on);
   }
 
@@ -162,9 +188,20 @@ class _CampaignState extends State<Campaign> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
+    title: gameTitle,
     debugShowCheckedModeBanner: false,
+    builder: (_, child) => BattleAudio(play: play, child: child!),
     scaffoldMessengerKey: messenger,
     theme: ThemeData.dark(),
+    routes: {
+      '/honors': (_) => ListenableBuilder(
+        listenable: session,
+        builder: (_, _) => HonorsPage(
+          session.game,
+          share: GameWindow.canShareImage ? GameWindow.shareImage : null,
+        ),
+      ),
+    },
     home: Scaffold(
       backgroundColor: dark ? Colors.black : ink,
       body: SafeArea(

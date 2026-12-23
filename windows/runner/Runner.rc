@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "cn.sanguo" "\0"
-            VALUE "FileDescription", "sanguo" "\0"
+            VALUE "FileDescription", "三国摸鱼传" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "sanguo" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 cn.sanguo. All rights reserved." "\0"
             VALUE "OriginalFilename", "sanguo.exe" "\0"
-            VALUE "ProductName", "sanguo" "\0"
+            VALUE "ProductName", "三国摸鱼传" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END
